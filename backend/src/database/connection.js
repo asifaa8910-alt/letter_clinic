@@ -38,6 +38,31 @@ export const connectDB = async () => {
     return conn;
   } catch (error) {
     console.error(`Database Connection Error: ${error.message}`);
+
+    // If Atlas failed, try falling back to local MongoDB or host.docker.internal
+    if (isAtlas) {
+      console.warn("⚠️ Atlas connection failed (likely unwhitelisted IP). Attempting fallback to local MongoDB...");
+      const fallbackUris = [
+        "mongodb://host.docker.internal:27017/letter_clinic",
+        "mongodb://127.0.0.1:27017/letter_clinic"
+      ];
+
+      for (const fallbackUri of fallbackUris) {
+        try {
+          console.log(`Attempting fallback to: ${fallbackUri}`);
+          cachedPromise = mongoose.connect(fallbackUri, {
+            serverSelectionTimeoutMS: 3000,
+            autoIndex: true
+          });
+          const fallbackConn = await cachedPromise;
+          console.log(`✓ Connected to Fallback MongoDB: ${fallbackConn.connection.host} [Database: ${fallbackConn.connection.name}]`);
+          return fallbackConn;
+        } catch (fbErr) {
+          // Continue to next fallback
+        }
+      }
+    }
+
     console.warn("Ensure MongoDB is running locally or check your MongoDB Atlas credentials in backend/.env");
     if (!process.env.VERCEL) {
       process.exit(1);
