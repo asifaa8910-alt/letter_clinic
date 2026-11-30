@@ -55,9 +55,6 @@ export default function Login() {
     } else if (role === "doctor") {
       setEmail("doctor@clinic.com");
       setPassword("password");
-    } else if (role === "admin") {
-      setEmail("admin@clinic.com");
-      setPassword("password");
     }
   };
 
@@ -155,9 +152,6 @@ export default function Login() {
             </button>
             <button type="button" onClick={() => prefill("doctor")} className="btn btn-sm btn-outline-secondary rounded-pill px-3">
               Doctor Demo
-            </button>
-            <button type="button" onClick={() => prefill("admin")} className="btn btn-sm btn-outline-secondary rounded-pill px-3">
-              Admin Demo
             </button>
           </div>
         </div>
